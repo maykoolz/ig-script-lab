@@ -275,6 +275,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("en-US"));
 const pad = (n) => String(n).padStart(2, "0");
+// Links from scraped data must be https Instagram links; anything else becomes inert.
+const safeLink = (u) => (/^https:\/\/(www\.)?instagram\.com\//.test(u || "") ? u : "#");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- account fields ---------- */
@@ -501,7 +503,7 @@ function render(r, accounts, client) {
         ? `<details><summary>${esc(p.transcript.slice(0, 80))}${p.transcript.length > 80 ? "…" : ""}</summary><p>${esc(p.transcript)}</p></details>`
         : `<span class="fallback"><b>${esc(p.note || (p.videoUrl ? "No speech" : "Not a video"))}</b>${p.caption ? "Caption: " + esc(p.caption.slice(0, 90)) + (p.caption.length > 90 ? "…" : "") : ""}</span>`;
       const bar = p.views ? `<span class="ink" style="width:${Math.max(4, Math.round((p.views / top) * 100))}%"></span>` : "";
-      return `<tr><td class="rank"><a href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Open post ${i + 1} on Instagram">${pad(i + 1)}</a></td>
+      return `<tr><td class="rank"><a href="${esc(safeLink(p.url))}" target="_blank" rel="noopener" aria-label="Open post ${i + 1} on Instagram">${pad(i + 1)}</a></td>
         <td class="num views" data-label="Views"><span class="fig">${fmt(p.views)}</span>${bar}</td><td class="num" data-label="Likes">${fmt(p.likes)}</td>
         <td class="num" data-label="Posted">${p.timestamp ? esc(p.timestamp.slice(0, 10)) : "–"}</td><td class="said">${said}</td></tr>`;
     }).join("");

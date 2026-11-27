@@ -1,9 +1,10 @@
 // POST { client: "handle", accounts: [{ handle, posts: [{ views, likes, caption, transcript, url }] }] }
 // Sends every transcript to an LLM and returns what the competitors' top posts share,
 // how the client differs, and 3 new scripts for the client.
-import { sendJson, readJson, requireEnv, fail } from "../lib/util.js";
+import { sendJson, readJson, requireEnv, cleanHandle, fail } from "../lib/util.js";
 
 const MAX_CHARS_PER_POST = 2500;
+const MAX_PROMPT_CHARS = 320_000; // 11 accounts x 10 posts x 2,500 chars, plus headroom
 
 function buildPrompt(client, accounts) {
   const blocks = accounts.map((a) => {
@@ -139,10 +140,22 @@ export default async function handler(req, res) {
     if (!attempts.length) {
       throw Object.assign(new Error("Add GEMINI_API_KEY or OPENROUTER_API_KEY (both free) on the server."), { status: 500 });
     }
-    const { client, accounts } = await readJson(req);
-    if (!client || !Array.isArray(accounts) || accounts.length < 2) return sendJson(res, 400, { error: "Missing accounts." });
+    const body = await readJson(req);
+    const client = cleanHandle(body.client);
+    // Same limits as the scrape (11 accounts, top 10 posts each), so the prompt size stays bounded.
+    const accounts = (Array.isArray(body.accounts) ? body.accounts : []).slice(0, 11).map((a) => ({
+      handle: cleanHandle(a?.handle),
+      posts: (Array.isArray(a?.posts) ? a.posts : []).slice(0, 10).map((p) => ({
+        views: Number.isFinite(p?.views) ? p.views : null,
+        likes: Number.isFinite(p?.likes) ? p.likes : null,
+        caption: String(p?.caption || "").slice(0, 800),
+        transcript: String(p?.transcript || "").slice(0, MAX_CHARS_PER_POST),
+      })),
+    })).filter((a) => a.handle);
+    if (!client || accounts.length < 2) return sendJson(res, 400, { error: "Missing accounts." });
 
     const prompt = buildPrompt(client, accounts);
+    if (prompt.length > MAX_PROMPT_CHARS) return sendJson(res, 413, { error: "Too much text to analyze." });
     const problems = [];
     for (const [name, ask, label = name] of attempts) {
       const left = TIME_BUDGET_MS - (Date.now() - t0);

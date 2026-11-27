@@ -38,7 +38,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 /* ---------- sheet: intro + roster ---------- */
 .sheet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border-bottom:1px solid var(--rule)}
 .intro{padding:clamp(28px,5vw,64px) var(--gutter);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:22px}
-h1{font-size:clamp(2.5rem,5.4vw,4.6rem);line-height:.95;font-stretch:68%;font-weight:800;letter-spacing:-.015em;text-transform:uppercase}
+h1{font-size:clamp(2.5rem,5.4vw,4.6rem);line-height:.95;font-stretch:68%;font-weight:800;letter-spacing:-.015em;word-spacing:.14em;text-transform:uppercase}
 .lead{color:var(--ink-2);max-width:46ch;font-size:1.02rem}
 .facts{margin:0;display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--rule);max-width:440px}
 .facts dt,.facts dd{padding:9px 0;border-bottom:1px solid var(--rule);margin:0}
@@ -57,7 +57,7 @@ h1{font-size:clamp(2.5rem,5.4vw,4.6rem);line-height:.95;font-stretch:68%;font-we
 .slot.client{background:var(--mark-soft)}
 .slot.client .role,.slot.client .no{color:var(--ink)}
 .slot input{font:inherit;font-size:1rem;border:0;background:transparent;color:var(--ink);padding:11px 8px;min-width:0;width:100%;border-radius:0}
-.slot input::placeholder{color:#8A8C90}
+.slot input::placeholder{color:#66696E}
 .slot input:focus{outline:none}
 .slot:focus-within{box-shadow:inset 0 -2px 0 var(--ink)}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -75,15 +75,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
 .steps li{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:0;padding:11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2)}
 .steps li .no{padding-top:3px}
-.steps li .what{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.steps li .what{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline}
+.steps li .status{text-align:right}
 .steps li .status{color:var(--ink-2);font-size:.78rem;padding-top:3px}
 .steps li.active,.steps li.done{color:var(--ink)}
 .steps li.active .status{color:var(--ink)}
 .steps li.active .status::after{content:"";display:inline-block;width:.5em;height:2px;margin-left:6px;background:var(--ink);vertical-align:middle;animation:tick 1s steps(2) infinite}
-.steps li.done .status{color:var(--done)}
+.steps li.done .status{color:var(--ink)}
 .steps li.err{color:var(--alert)} .steps li.err .status{color:var(--alert)}
 @keyframes tick{50%{opacity:0}}
 .bar{height:2px;background:var(--rule)}
+.bar.is-done{display:none}
 .bar i{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1)}
 .error{border-top:2px solid var(--alert);color:var(--alert);padding:10px 0 0;font-size:.95rem}
 .warnings{margin:0;padding:0;list-style:none;color:var(--caution);font-size:.9rem;border-top:1px solid var(--rule)}
@@ -112,12 +114,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .analysis > div{display:flex;flex-direction:column;gap:18px;min-width:0}
 .analysis > div:first-child{padding-right:clamp(20px,3vw,40px);border-right:1px solid var(--rule)}
 .analysis > div:last-child{padding-left:clamp(20px,3vw,40px)}
-.items{list-style:none;margin:0;padding:0;counter-reset:item;border-top:1px solid var(--rule)}
-.items li{display:grid;grid-template-columns:2.4rem minmax(0,1fr);padding:14px 0;border-bottom:1px solid var(--rule);counter-increment:item}
-.items li::before{content:counter(item,decimal-leading-zero);font-stretch:72%;font-weight:600;font-size:.74rem;letter-spacing:.06em;color:var(--ink-2);padding-top:4px}
+.items{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.items li{padding:14px 0;border-bottom:1px solid var(--rule)}
 .items b{display:block;font-size:1.02rem;margin-bottom:3px}
 .items p{color:var(--ink);font-size:.95rem;max-width:62ch}
 .ex{margin-top:8px;color:var(--ink-2);font-size:.7rem}
+.ex a{text-decoration-color:var(--rule)}
+.ex a:hover{color:var(--ink);text-decoration-color:currentColor}
+tr:target td{background:var(--mark-soft)}
+tr[id]{scroll-margin-top:56px}
 
 /* evidence */
 .guide{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid var(--rule-strong);color:var(--ink-2)}
@@ -186,8 +191,11 @@ footer{padding:24px var(--gutter) 40px;color:var(--ink-2);font-size:.85rem;displ
   td.num{text-align:left}
   td.views{min-width:0}
   td.views .ink{margin:5px 0 0}
+  tbody tr:not(:first-child) td[data-label]::before{content:none}
   td[data-label]::before{content:attr(data-label);display:block;font-stretch:72%;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:.66rem;color:var(--ink-2)}
   td.said{grid-column:2 / -1;min-width:0;padding-top:6px}
+  .steps li .what{grid-template-columns:1fr}
+  .steps li .status{text-align:left}
 }
 </style>
 </head>
@@ -201,7 +209,7 @@ footer{padding:24px var(--gutter) 40px;color:var(--ink-2);font-size:.85rem;displ
   <div class="sheet">
     <section class="intro">
       <h1>Top posts in.<br>Three scripts out.</h1>
-      <p class="lead">Enter a client's Instagram account and 3 to 10 competitors in the same niche. Script Lab ranks each account's best recent posts, transcribes the videos, finds what the competitors' winners share, shows where the client differs, and writes 3 new scripts for the client.</p>
+      <p class="lead">Compare a client's best Instagram posts with its competitors', see what the winners share, and get 3 scripts written for the client.</p>
       <dl class="facts">
         <dt>Window</dt><dd>Last 90 days</dd>
         <dt>Depth</dt><dd>Top 10 posts per account, by views (likes when a post has no views)</dd>
@@ -301,7 +309,7 @@ function step(n, state, text) {
   const el = $("s" + n); el.className = state;
   if (text !== undefined) $("s" + n + "t").textContent = text;
 }
-function setBar(p) { $("bar").style.transform = `scaleX(${Math.min(1, Math.max(0, p))})`; }
+function setBar(p) { $("bar").style.transform = `scaleX(${Math.min(1, Math.max(0, p))})`; $("bar").parentElement.classList.toggle("is-done", p >= 1); }
 function showError(msg) { $("err").hidden = false; $("err").textContent = msg; }
 function showWarnings(list) {
   $("warn").hidden = !list.length;
@@ -469,6 +477,13 @@ showAgain();
 }
 
 /* ---------- results ---------- */
+// Pattern citations like "@handle post 3" link to that post's row in the evidence tables.
+const rowId = (handle, n) => `post-${String(handle).replace(/[^a-z0-9_]/gi, "_")}-${n}`;
+function cite(text) {
+  const m = String(text).match(/@([a-z0-9._]+)\s+post\s+(\d+)/i);
+  return m && document.getElementById(rowId(m[1].toLowerCase(), +m[2])) ? `<a href="#${rowId(m[1].toLowerCase(), +m[2])}">${esc(text)}</a>` : esc(text);
+}
+
 // The hook is usually the script's first line too; mark it there instead of printing it twice.
 function scriptBody(s) {
   const hook = String(s.hook || "").trim(), body = String(s.script || "").trim();
@@ -488,10 +503,6 @@ function render(r, accounts, client) {
     try { await navigator.clipboard.writeText(`${s.title}\n\n${s.hook}\n\n${scriptBody(s)}`); b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy script"; }, 2000); }
     catch { b.textContent = "Select and copy the text above"; }
   });
-  $("patterns").innerHTML = (r.competitor_patterns || []).map((p) =>
-    `<li><div><b>${esc(p.pattern)}</b><p>${esc(p.detail)}</p>${p.examples?.length ? `<div class="ex">${esc([].concat(p.examples).join(" · "))}</div>` : ""}</div></li>`).join("");
-  $("gaps").innerHTML = (r.client_differences || []).map((g) => `<li><div><b>${esc(g.gap)}</b><p>${esc(g.detail)}</p></div></li>`).join("");
-
   $("posts").innerHTML = accounts.map((a) => {
     const isClient = a.handle === client;
     const top = Math.max(1, ...a.posts.map((p) => p.views || 0));
@@ -503,7 +514,7 @@ function render(r, accounts, client) {
         ? `<details><summary>${esc(p.transcript.slice(0, 80))}${p.transcript.length > 80 ? "…" : ""}</summary><p>${esc(p.transcript)}</p></details>`
         : `<span class="fallback"><b>${esc(p.note || (p.videoUrl ? "No speech" : "Not a video"))}</b>${p.caption ? "Caption: " + esc(p.caption.slice(0, 90)) + (p.caption.length > 90 ? "…" : "") : ""}</span>`;
       const bar = p.views ? `<span class="ink" style="width:${Math.max(4, Math.round((p.views / top) * 100))}%"></span>` : "";
-      return `<tr><td class="rank"><a href="${esc(safeLink(p.url))}" target="_blank" rel="noopener" aria-label="Open post ${i + 1} on Instagram">${pad(i + 1)}</a></td>
+      return `<tr id="${rowId(a.handle, i + 1)}"><td class="rank"><a href="${esc(safeLink(p.url))}" target="_blank" rel="noopener" aria-label="Open post ${i + 1} on Instagram">${pad(i + 1)}</a></td>
         <td class="num views" data-label="Views"><span class="fig">${fmt(p.views)}</span>${bar}</td><td class="num" data-label="Likes">${fmt(p.likes)}</td>
         <td class="num" data-label="Posted">${p.timestamp ? esc(p.timestamp.slice(0, 10)) : "–"}</td><td class="said">${said}</td></tr>`;
     }).join("");
@@ -511,6 +522,10 @@ function render(r, accounts, client) {
       <div class="table"><table><thead><tr><th>Rank</th><th class="num">Views</th><th class="num">Likes</th><th class="num">Posted</th><th>What's said</th></tr></thead>
       <tbody>${rows}</tbody></table></div></div>`;
   }).join("");
+  $("patterns").innerHTML = (r.competitor_patterns || []).map((p) =>
+    `<li><div><b>${esc(p.pattern)}</b><p>${esc(p.detail)}</p>${p.examples?.length ? `<div class="ex">${[].concat(p.examples).map(cite).join(" · ")}</div>` : ""}</div></li>`).join("");
+  $("gaps").innerHTML = (r.client_differences || []).map((g) => `<li><div><b>${esc(g.gap)}</b><p>${esc(g.detail)}</p></div></li>`).join("");
+
   watchGuide();
 
   $("results").hidden = false;

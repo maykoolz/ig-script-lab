@@ -54,8 +54,12 @@ export function pickTop(items, handles) {
 export function warningsFor(accounts, errorItems) {
   return accounts.filter((a) => !a.posts.length).map((a) => {
     const e = errorItems.find((i) => JSON.stringify([i.url, i.inputUrl, i.username]).toLowerCase().includes(a.handle));
-    const why = e ? e.errorDescription || e.error : "it may be private, misspelled, or have no posts in the last 90 days";
-    return `@${a.handle}: no posts found (${why}).`;
+    const raw = e ? String(e.errorDescription || e.error || "") : "";
+    // Scraper wording ("Empty or private data for provided input") translated into plain language.
+    if (!raw || /empty|private|not found|no.?items|doesn.?t exist/i.test(raw)) {
+      return `@${a.handle} came back empty: the account may be private, misspelled, or have no posts in the last 90 days.`;
+    }
+    return `@${a.handle} came back empty: Instagram didn't let the scraper read it this time. Try again later.`;
   });
 }
 

@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/scrape-start.js": { "maxDuration": 30 },
+    "api/scrape-status.js": { "maxDuration": 30 },
+    "api/transcribe.js": { "maxDuration": 60 },
+    "api/analyze.js": { "maxDuration": 300 }
+  }
+}

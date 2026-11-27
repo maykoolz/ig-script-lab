@@ -1,0 +1,11 @@
+{
+  "name": "ig-script-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Find what competitors' top Instagram posts have in common and write new scripts for a client.",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": { "node": ">=18" }
+}

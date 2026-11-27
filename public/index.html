@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script Lab</title>
+<meta name="description" content="Compare a client's top Instagram posts with its competitors' and get three new scripts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap">
+<style>
+:root{
+  --paper:#FBFBF8; --ink:#15171A; --ink-2:#5C5F64; --rule:#D8D8D2; --rule-strong:#15171A;
+  --mark:#F3DE4A; --mark-soft:#FBF3B8; --alert:#9A2F12; --caution:#7A4A00; --done:#1E5E3A;
+  --face:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gutter:clamp(16px,4vw,48px);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);scrollbar-color:var(--ink-2) var(--paper)}
+body{margin:0;color:var(--ink);font:400 16px/1.55 var(--face);font-variant-numeric:tabular-nums;caret-color:var(--ink);-webkit-font-smoothing:antialiased}
+::selection{background:var(--mark);color:var(--ink)}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+p{margin:0}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
+[hidden]{display:none!important}
+
+/* Legend type: the condensed caps of a ratings book's column heads */
+.legend,th,.role,.no,.ex,.facts dt,.status,.guide{font-stretch:72%;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:.74rem}
+
+/* ---------- masthead ---------- */
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding:14px var(--gutter);border-bottom:2px solid var(--rule-strong)}
+.mast b{font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+.mast small{color:var(--ink-2);font-size:.85rem}
+
+/* ---------- sheet: intro + roster ---------- */
+.sheet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border-bottom:1px solid var(--rule)}
+.intro{padding:clamp(28px,5vw,64px) var(--gutter);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:22px}
+h1{font-size:clamp(2.5rem,5.4vw,4.6rem);line-height:.95;font-stretch:68%;font-weight:800;letter-spacing:-.015em;text-transform:uppercase}
+.lead{color:var(--ink-2);max-width:46ch;font-size:1.02rem}
+.facts{margin:0;display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--rule);max-width:440px}
+.facts dt,.facts dd{padding:9px 0;border-bottom:1px solid var(--rule);margin:0}
+.facts dt{color:var(--ink-2);padding-right:24px}
+.facts dd{font-size:.94rem}
+
+.desk{padding:clamp(28px,5vw,64px) var(--gutter);display:flex;flex-direction:column;gap:28px;min-width:0}
+.roster{display:flex;flex-direction:column;gap:16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;border-bottom:2px solid var(--rule-strong);padding-bottom:8px}
+.head h2{font-size:1.15rem}
+.head .legend{color:var(--ink-2)}
+#fields{display:flex;flex-direction:column}
+.slot{display:grid;grid-template-columns:2.4rem 6.5rem minmax(0,1fr);align-items:center;border-bottom:1px solid var(--rule);min-height:46px}
+.slot .no{color:var(--ink-2)}
+.slot .role{color:var(--ink-2)}
+.slot.client{background:var(--mark-soft)}
+.slot.client .role,.slot.client .no{color:var(--ink)}
+.slot input{font:inherit;font-size:1rem;border:0;background:transparent;color:var(--ink);padding:11px 8px;min-width:0;width:100%;border-radius:0}
+.slot input::placeholder{color:#8A8C90}
+.slot input:focus{outline:none}
+.slot:focus-within{box-shadow:inset 0 -2px 0 var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-weight:600;font-size:.95rem;border-radius:2px;padding:11px 20px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+button.primary{background:var(--ink);color:var(--paper);padding-inline:28px}
+button.primary:hover:not(:disabled){background:#2E3136}
+button.quiet{border-color:transparent;padding-inline:8px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+button.quiet:hover:not(:disabled){background:transparent;color:var(--ink);text-decoration-thickness:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:.85rem;color:var(--ink-2)}
+
+/* ---------- run log ---------- */
+.log{display:flex;flex-direction:column;gap:14px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.steps li{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:0;padding:11px 0;border-bottom:1px solid var(--rule);color:var(--ink-2)}
+.steps li .no{padding-top:3px}
+.steps li .what{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.steps li .status{color:var(--ink-2);font-size:.78rem;padding-top:3px}
+.steps li.active,.steps li.done{color:var(--ink)}
+.steps li.active .status{color:var(--ink)}
+.steps li.active .status::after{content:"";display:inline-block;width:.5em;height:2px;margin-left:6px;background:var(--ink);vertical-align:middle;animation:tick 1s steps(2) infinite}
+.steps li.done .status{color:var(--done)}
+.steps li.err{color:var(--alert)} .steps li.err .status{color:var(--alert)}
+@keyframes tick{50%{opacity:0}}
+.bar{height:2px;background:var(--rule)}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.error{border-top:2px solid var(--alert);color:var(--alert);padding:10px 0 0;font-size:.95rem}
+.warnings{margin:0;padding:0;list-style:none;color:var(--caution);font-size:.9rem;border-top:1px solid var(--rule)}
+.warnings li{padding:8px 0;border-bottom:1px solid var(--rule)}
+.warnings li::before{content:"Note";font-stretch:72%;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:.72rem;margin-right:10px}
+
+/* ---------- results ---------- */
+.results{display:flex;flex-direction:column}
+.band{padding:clamp(32px,5vw,64px) var(--gutter);border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:24px}
+.band > .head h2{font-size:clamp(1.4rem,2.4vw,1.9rem);font-stretch:80%;letter-spacing:-.01em}
+
+.scripts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
+.script{display:flex;flex-direction:column;gap:14px;padding:22px 24px 24px;border-right:1px solid var(--rule);min-width:0}
+.script:first-child{padding-left:0}
+.script:last-child{border-right:0;padding-right:0}
+.script .num{font-size:3.2rem;line-height:.8;font-weight:800;font-stretch:62%}
+.script h3{font-size:1.15rem;line-height:1.25}
+.script .hook{font-size:1.15rem;line-height:1.45;font-weight:600}
+.script .hook mark{background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 0/100% 100%;color:inherit;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.script pre{margin:0;white-space:pre-wrap;font:inherit;font-size:.97rem;line-height:1.6;max-width:62ch}
+.script .built{margin-top:auto;padding-top:12px;border-top:1px solid var(--rule);font-size:.85rem;color:var(--ink-2)}
+.script .built b{font-stretch:72%;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;color:var(--ink);margin-right:6px}
+.script .copy{align-self:flex-start}
+
+.analysis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.analysis > div{display:flex;flex-direction:column;gap:18px;min-width:0}
+.analysis > div:first-child{padding-right:clamp(20px,3vw,40px);border-right:1px solid var(--rule)}
+.analysis > div:last-child{padding-left:clamp(20px,3vw,40px)}
+.items{list-style:none;margin:0;padding:0;counter-reset:item;border-top:1px solid var(--rule)}
+.items li{display:grid;grid-template-columns:2.4rem minmax(0,1fr);padding:14px 0;border-bottom:1px solid var(--rule);counter-increment:item}
+.items li::before{content:counter(item,decimal-leading-zero);font-stretch:72%;font-weight:600;font-size:.74rem;letter-spacing:.06em;color:var(--ink-2);padding-top:4px}
+.items b{display:block;font-size:1.02rem;margin-bottom:3px}
+.items p{color:var(--ink);font-size:.95rem;max-width:62ch}
+.ex{margin-top:8px;color:var(--ink-2);font-size:.7rem}
+
+/* evidence */
+.guide{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid var(--rule-strong);color:var(--ink-2)}
+.guide b{color:var(--ink);font-weight:700}
+.acct{display:flex;flex-direction:column;gap:10px;padding-top:28px}
+.acct-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.acct-head h3{font-size:1.25rem}
+.acct-head h3 a{text-decoration:none}
+.acct-head h3 a:hover{text-decoration:underline}
+.acct.is-client .acct-head h3 span{background:var(--mark);padding:0 4px}
+.acct-head .legend{color:var(--ink-2)}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--ink-2);border-bottom:1px solid var(--rule-strong);white-space:nowrap}
+th:first-child,td:first-child{padding-left:0}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.rank{font-weight:700;width:2.4rem}
+td.rank a{text-decoration:none}
+td.rank a:hover{text-decoration:underline}
+td.views{min-width:9.5rem}
+td.views .fig{display:block}
+td.views .ink{display:block;height:3px;background:var(--ink);margin:6px 0 0 auto}
+td.said{min-width:22rem}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";display:inline-block;width:0;height:0;border-left:5px solid var(--ink);border-top:4px solid transparent;border-bottom:4px solid transparent;margin-right:8px;vertical-align:middle;transition:transform .15s ease}
+details[open] summary::before{transform:rotate(90deg)}
+details p{margin-top:8px;color:var(--ink);max-width:70ch;font-size:.92rem}
+td.said .fallback{color:var(--ink-2)}
+td.said .fallback b{font-stretch:72%;text-transform:uppercase;letter-spacing:.06em;font-size:.7rem;font-weight:700;margin-right:6px}
+
+footer{padding:24px var(--gutter) 40px;color:var(--ink-2);font-size:.85rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* the one authored moment: hooks get marked as the scripts arrive */
+@media (prefers-reduced-motion:no-preference){
+  .results.is-new .script .hook mark{animation:mark .9s cubic-bezier(.16,1,.3,1) both}
+  .results.is-new .script:nth-child(2) .hook mark{animation-delay:.15s}
+  .results.is-new .script:nth-child(3) .hook mark{animation-delay:.3s}
+}
+@keyframes mark{from{background-size:0 100%}to{background-size:100% 100%}}
+@media (prefers-reduced-motion:reduce){.steps li.active .status::after{animation:none}}
+
+/* ---------- narrow ---------- */
+@media (max-width:980px){
+  .sheet{grid-template-columns:1fr}
+  .intro{border-right:0;border-bottom:1px solid var(--rule)}
+  .scripts{grid-template-columns:1fr}
+  .script,.script:first-child,.script:last-child{padding:22px 0;border-right:0;border-bottom:1px solid var(--rule)}
+  .analysis{grid-template-columns:1fr;gap:40px}
+  .analysis > div:first-child{padding-right:0;border-right:0}
+  .analysis > div:last-child{padding-left:0}
+}
+@media (max-width:520px){
+  .slot{grid-template-columns:2rem 5.2rem minmax(0,1fr)}
+  .controls button{flex:1 1 auto}
+}
+/* Phones: each post becomes a two-line entry (figures, then what's said) instead of a side-scrolling table */
+@media (max-width:640px){
+  .table{overflow:visible}
+  table,tbody{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  tbody tr{display:grid;grid-template-columns:2.4rem 1fr 1fr 1fr;gap:4px 8px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  tbody tr:first-child{border-top:1px solid var(--rule-strong)}
+  td{border:0;padding:0}
+  td.num{text-align:left}
+  td.views{min-width:0}
+  td.views .ink{margin:5px 0 0}
+  td[data-label]::before{content:attr(data-label);display:block;font-stretch:72%;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:.66rem;color:var(--ink-2)}
+  td.said{grid-column:2 / -1;min-width:0;padding-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <b>Script Lab</b>
+  <small>Instagram via Apify · Transcripts by Whisper on Groq · Analysis by free LLMs</small>
+</header>
+
+<main>
+  <div class="sheet">
+    <section class="intro">
+      <h1>Top posts in.<br>Three scripts out.</h1>
+      <p class="lead">Enter a client's Instagram account and 3 to 10 competitors in the same niche. Script Lab ranks each account's best recent posts, transcribes the videos, finds what the competitors' winners share, shows where the client differs, and writes 3 new scripts for the client.</p>
+      <dl class="facts">
+        <dt>Window</dt><dd>Last 90 days</dd>
+        <dt>Depth</dt><dd>Top 10 posts per account, by views (likes when a post has no views)</dd>
+        <dt>Run time</dt><dd>About 3 to 6 minutes</dd>
+        <dt>Re-runs</dt><dd>The AI step can be re-run on saved posts without scraping again</dd>
+      </dl>
+    </section>
+
+    <div class="desk">
+      <form class="roster" id="form" autocomplete="off">
+        <div class="head"><h2>Accounts</h2><span class="legend">Client + 3 to 10 competitors</span></div>
+        <div id="fields"></div>
+        <div class="controls">
+          <button type="submit" class="primary" id="go">Analyze</button>
+          <button type="button" id="add">Add competitor</button>
+          <button type="button" class="quiet" id="sample">Fill example (finance)</button>
+        </div>
+        <button type="button" class="quiet" id="again" hidden>Re-run AI on last results</button>
+        <p class="hint">Usernames or profile links both work. Public accounts only.</p>
+      </form>
+
+      <section class="log" id="progress" hidden aria-live="polite">
+        <div class="head"><h2>Run log</h2><span class="legend">Scraping is the only paid step</span></div>
+        <ul class="steps">
+          <li id="s1"><span class="no">01</span><span class="what"><span>Get top posts from Instagram</span><span class="status" id="s1t"></span></span></li>
+          <li id="s2"><span class="no">02</span><span class="what"><span>Transcribe the videos</span><span class="status" id="s2t"></span></span></li>
+          <li id="s3"><span class="no">03</span><span class="what"><span>Analyze and write scripts</span><span class="status" id="s3t"></span></span></li>
+        </ul>
+        <div class="bar" role="presentation"><i id="bar"></i></div>
+        <ul class="warnings" id="warn" hidden></ul>
+        <div class="error" id="err" role="alert" hidden></div>
+        <div class="controls"><button type="button" class="primary" id="retry" hidden>Retry with the saved posts (no new scraping)</button></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="results" class="results" hidden>
+    <section class="band">
+      <div class="head"><h2 id="scriptsTitle">Three scripts for the client</h2><span class="legend" id="provider"></span></div>
+      <div class="scripts" id="scripts"></div>
+    </section>
+
+    <section class="band">
+      <div class="analysis">
+        <div>
+          <div class="head"><h2>What the competitors' top posts share</h2></div>
+          <ul class="items" id="patterns"></ul>
+        </div>
+        <div>
+          <div class="head"><h2>Where the client differs</h2></div>
+          <ul class="items" id="gaps"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="evidence">
+      <div class="head"><h2>Evidence: the top posts used</h2><span class="legend">Each rank links to the post</span></div>
+      <div class="guide" id="guide" aria-hidden="true"></div>
+      <div id="posts"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>API keys stay on the server. Nothing you enter is stored except in this browser.</span>
+  <span>Script Lab</span>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("en-US"));
+const pad = (n) => String(n).padStart(2, "0");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ---------- account fields ---------- */
+let count = 4;
+function renderFields(values = []) {
+  const keep = values.length ? values : [...document.querySelectorAll("#fields input")].map((i) => i.value);
+  $("fields").innerHTML = Array.from({ length: count }, (_, i) =>
+    `<label class="slot ${i === 0 ? "client" : ""}"><span class="no">${pad(i)}</span><span class="role">${i === 0 ? "Client" : "Competitor"}</span>
+      <input id="acc${i}" name="acc${i}" placeholder="${i === 0 ? "client_handle" : "competitor_handle"}" value="${esc(keep[i] || "")}" ${i < 4 ? "required" : ""} aria-label="${i === 0 ? "Client account" : "Competitor " + i}" spellcheck="false" autocapitalize="off"></label>`).join("");
+  $("add").disabled = count >= 11;
+  $("add").textContent = count >= 11 ? "11 accounts max" : "Add competitor";
+}
+renderFields();
+$("add").onclick = () => { if (count < 11) { count++; renderFields(); $("acc" + (count - 1)).focus(); } };
+$("sample").onclick = () => {
+  const s = ["humphreytalks", "grahamstephan", "thefinancialdiet", "herfirst100k", "personalfinanceclub", "thebudgetmom"];
+  count = Math.max(count, s.length); renderFields(s);
+};
+
+/* ---------- progress ---------- */
+function step(n, state, text) {
+  const el = $("s" + n); el.className = state;
+  if (text !== undefined) $("s" + n + "t").textContent = text;
+}
+function setBar(p) { $("bar").style.transform = `scaleX(${Math.min(1, Math.max(0, p))})`; }
+function showError(msg) { $("err").hidden = false; $("err").textContent = msg; }
+function showWarnings(list) {
+  $("warn").hidden = !list.length;
+  $("warn").innerHTML = list.map((w) => `<li>${esc(w)}</li>`).join("");
+}
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.error) throw new Error(data.error || `Request failed (${r.status})`);
+  return data;
+}
+
+/* ---------- saved runs ----------
+   Scraping is the only step that costs credit, so every scrape (and its transcripts) is saved in
+   this browser. A failed AI step can then be retried without scraping again, even after a reload. */
+const saved = {
+  get(k) { try { return JSON.parse(localStorage.getItem("scriptlab:" + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("scriptlab:" + k, JSON.stringify(v)); } catch {} },
+};
+let failedStep = 0;
+let currentStart = null; // the Apify run behind the current attempt, if one was started
+
+function resetProgress() {
+  $("progress").hidden = false; $("results").hidden = true; $("err").hidden = true; $("retry").hidden = true;
+  showWarnings([]); [1, 2, 3].forEach((n) => step(n, "", "")); setBar(0);
+}
+function busy(on) {
+  ["go", "again", "retry"].forEach((id) => { $(id).disabled = on; });
+  $("go").textContent = on ? "Running…" : "Analyze";
+}
+function fillFields(handles) { count = Math.min(11, Math.max(4, handles.length)); renderFields(handles); }
+
+// Runs the given steps and shows errors. After a failure, offers a retry that skips scraping.
+async function run(steps) {
+  busy(true); failedStep = 0;
+  try { await steps(); }
+  catch (err) {
+    const active = document.querySelector(".steps li.active");
+    if (active) { active.className = "err"; failedStep = Number(active.id.slice(1)); }
+    showError(err.message);
+    const canRetry = failedStep === 3 ? !!saved.get("lastData") : !!currentStart;
+    $("retry").hidden = !canRetry;
+  } finally { busy(false); showAgain(); }
+}
+
+/* ---------- step 1: scrape (async Apify run + polling, so no request waits for minutes) ---------- */
+async function waitForScrape(start) {
+  const client = start.handles[0];
+  let data, t0 = Date.now();
+  step(1, "active", "waiting for Apify");
+  for (;;) {
+    const q = new URLSearchParams({ runId: start.runId, datasetId: start.datasetId, handles: start.handles.join(",") });
+    data = await api("/api/scrape-status?" + q);
+    const secs = Math.round((Date.now() - t0) / 1000);
+    if (data.status === "SUCCEEDED") break;
+    if (data.status !== "RUNNING") throw new Error(data.error || "The Instagram scrape failed.");
+    if (secs > 600) throw new Error("The Instagram scrape is taking too long. Try fewer accounts.");
+    step(1, "active", `${secs}s`); setBar(Math.min(0.3, secs / 400));
+    await sleep(5000);
+  }
+  const warnings = data.warnings || [];
+  showWarnings(warnings);
+  const total = data.accounts.reduce((n, a) => n + a.posts.length, 0);
+  const withPosts = data.accounts.filter((a) => a.posts.length);
+  if (!total) throw new Error("No posts found for these accounts in the last 90 days. Check the usernames are public.");
+  if (!withPosts.some((a) => a.handle !== client)) throw new Error("None of the competitors had posts in the last 90 days, so there is nothing to compare. Check the usernames.");
+  step(1, "done", `${total} posts · ${withPosts.length} of ${data.accounts.length} accounts`); setBar(0.3);
+  return { client, accounts: data.accounts, warnings };
+}
+
+/* ---------- step 2: transcribe, 3 at a time; rate-limited videos are retried after a wait ---------- */
+async function transcribeAll(data) {
+  const jobs = data.accounts.flatMap((a) => a.posts).filter((p) => p.videoUrl);
+  let doneN = 0;
+  step(2, "active", `0 of ${jobs.length}`);
+  const queue = [...jobs];
+  const transcribe = (p) => api("/api/transcribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ videoUrl: p.videoUrl }) });
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (queue.length) {
+      const p = queue.shift();
+      try {
+        let r = await transcribe(p);
+        for (let attempt = 1; r.retry && attempt <= 3; attempt++) {
+          step(2, "active", `${doneN} of ${jobs.length} · rate limit, waiting ${20 * attempt}s`);
+          await sleep(20000 * attempt);
+          r = await transcribe(p);
+        }
+        p.transcript = r.text; p.note = r.note;
+      } catch (err) { p.transcript = ""; p.note = err.message; }
+      doneN++; step(2, "active", `${doneN} of ${jobs.length}`); setBar(0.3 + 0.5 * (doneN / Math.max(1, jobs.length)));
+    }
+  }));
+  const got = jobs.filter((p) => p.transcript).length;
+  step(2, "done", `${got} of ${jobs.length} transcribed · captions for the rest`); setBar(0.8);
+  saved.set("lastData", { ...data, at: Date.now() });
+}
+
+/* ---------- step 3: analyze ---------- */
+async function analyze(data) {
+  step(3, "active", "usually 1 to 3 min");
+  const slim = data.accounts.map((a) => ({ handle: a.handle, posts: a.posts.map(({ views, likes, caption, transcript, url }) => ({ views, likes, caption, transcript, url })) }));
+  // Free AI models are sometimes busy. One automatic retry; it costs nothing (no new scraping).
+  const ask = () => api("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client: data.client, accounts: slim }) });
+  let result;
+  try { result = await ask(); }
+  catch { step(3, "active", "models busy, trying again"); result = await ask(); }
+  step(3, "done", "done"); setBar(1);
+  render(result, data.accounts, data.client);
+}
+
+// Everything after the scrape has started: used by a new run, a resumed run and a retry.
+async function continueFrom(start) {
+  const data = await waitForScrape(start);
+  await transcribeAll(data);
+  await analyze(data);
+}
+
+// Re-runs only the AI step on the last saved posts and transcripts (no scraping, no credit).
+async function analyzeSaved() {
+  const last = saved.get("lastData");
+  resetProgress(); showWarnings(last.warnings || []);
+  step(1, "done", "saved run · no new scraping");
+  step(2, "done", "saved run"); setBar(0.8);
+  await analyze(last);
+}
+
+/* ---------- buttons ---------- */
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  const accounts = [...document.querySelectorAll("#fields input")].map((i) => i.value.trim()).filter(Boolean);
+  resetProgress(); currentStart = null;
+  run(async () => {
+    step(1, "active", "starting");
+    const start = await api("/api/scrape-start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accounts }) });
+    currentStart = start;
+    saved.set("lastScrape", { ...start, at: Date.now() });
+    await continueFrom(start);
+  });
+};
+$("retry").onclick = () => {
+  if (failedStep === 3) return run(analyzeSaved);
+  const start = currentStart;
+  resetProgress();
+  run(() => continueFrom(start));
+};
+$("again").onclick = () => { fillFields(saved.get("lastData").accounts.map((a) => a.handle)); run(analyzeSaved); };
+function showAgain() {
+  const last = saved.get("lastData");
+  $("again").hidden = !last;
+  if (last) $("again").textContent = `Re-run AI on the last results for @${last.client} (no new scraping)`;
+}
+showAgain();
+
+// Resume an Apify run that already exists: ?run=<runId>&dataset=<datasetId>&handles=client,comp1,...
+// Reads the scraped data again at no cost, so a crashed or closed page never needs a new scrape.
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("run") && q.get("dataset") && q.get("handles")) {
+    const start = { runId: q.get("run"), datasetId: q.get("dataset"), handles: q.get("handles").split(",") };
+    history.replaceState(null, "", location.pathname);
+    fillFields(start.handles); saved.set("lastScrape", start); currentStart = start; resetProgress();
+    run(() => continueFrom(start));
+  }
+}
+
+/* ---------- results ---------- */
+// The hook is usually the script's first line too; mark it there instead of printing it twice.
+function scriptBody(s) {
+  const hook = String(s.hook || "").trim(), body = String(s.script || "").trim();
+  return hook && body.startsWith(hook) ? body.slice(hook.length).replace(/^\s+/, "") : body;
+}
+
+function render(r, accounts, client) {
+  $("scriptsTitle").textContent = `Three scripts for @${client}`;
+  $("provider").textContent = r.provider ? `Written by ${r.provider}` : "";
+  $("scripts").innerHTML = (r.scripts || []).map((s, i) =>
+    `<article class="script"><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(s.title)}</h3>
+      <p class="hook"><mark>${esc(s.hook)}</mark></p><pre>${esc(scriptBody(s))}</pre>
+      <p class="built"><b>Built on</b>${esc([].concat(s.based_on || []).join(", "))}</p>
+      <button type="button" class="copy" data-i="${i}">Copy script</button></article>`).join("");
+  document.querySelectorAll(".copy").forEach((b) => b.onclick = async () => {
+    const s = r.scripts[+b.dataset.i];
+    try { await navigator.clipboard.writeText(`${s.title}\n\n${s.hook}\n\n${scriptBody(s)}`); b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy script"; }, 2000); }
+    catch { b.textContent = "Select and copy the text above"; }
+  });
+  $("patterns").innerHTML = (r.competitor_patterns || []).map((p) =>
+    `<li><div><b>${esc(p.pattern)}</b><p>${esc(p.detail)}</p>${p.examples?.length ? `<div class="ex">${esc([].concat(p.examples).join(" · "))}</div>` : ""}</div></li>`).join("");
+  $("gaps").innerHTML = (r.client_differences || []).map((g) => `<li><div><b>${esc(g.gap)}</b><p>${esc(g.detail)}</p></div></li>`).join("");
+
+  $("posts").innerHTML = accounts.map((a) => {
+    const isClient = a.handle === client;
+    const top = Math.max(1, ...a.posts.map((p) => p.views || 0));
+    const head = `<div class="acct-head"><h3><a href="https://www.instagram.com/${esc(a.handle)}/" target="_blank" rel="noopener"><span>@${esc(a.handle)}</span></a></h3>
+      <span class="legend">${isClient ? "Client" : "Competitor"}${a.posts.length ? " · ranked by " + esc(a.rankedBy) : ""}</span></div>`;
+    if (!a.posts.length) return `<div class="acct" data-handle="${esc(a.handle)}">${head}<p class="hint">No posts found in the last 90 days.</p></div>`;
+    const rows = a.posts.map((p, i) => {
+      const said = p.transcript
+        ? `<details><summary>${esc(p.transcript.slice(0, 80))}${p.transcript.length > 80 ? "…" : ""}</summary><p>${esc(p.transcript)}</p></details>`
+        : `<span class="fallback"><b>${esc(p.note || (p.videoUrl ? "No speech" : "Not a video"))}</b>${p.caption ? "Caption: " + esc(p.caption.slice(0, 90)) + (p.caption.length > 90 ? "…" : "") : ""}</span>`;
+      const bar = p.views ? `<span class="ink" style="width:${Math.max(4, Math.round((p.views / top) * 100))}%"></span>` : "";
+      return `<tr><td class="rank"><a href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Open post ${i + 1} on Instagram">${pad(i + 1)}</a></td>
+        <td class="num views" data-label="Views"><span class="fig">${fmt(p.views)}</span>${bar}</td><td class="num" data-label="Likes">${fmt(p.likes)}</td>
+        <td class="num" data-label="Posted">${p.timestamp ? esc(p.timestamp.slice(0, 10)) : "–"}</td><td class="said">${said}</td></tr>`;
+    }).join("");
+    return `<div class="acct ${isClient ? "is-client" : ""}" data-handle="${esc(a.handle)}">${head}
+      <div class="table"><table><thead><tr><th>Rank</th><th class="num">Views</th><th class="num">Likes</th><th class="num">Posted</th><th>What's said</th></tr></thead>
+      <tbody>${rows}</tbody></table></div></div>`;
+  }).join("");
+  watchGuide();
+
+  $("results").hidden = false;
+  $("results").classList.remove("is-new"); void $("results").offsetWidth; $("results").classList.add("is-new");
+  $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+// Guide words, as at the head of a reference page: the first and last account in view.
+let guideObserver;
+function watchGuide() {
+  guideObserver?.disconnect();
+  const accts = [...document.querySelectorAll("#posts .acct")];
+  const visible = new Set();
+  const update = () => {
+    const inView = accts.filter((el) => visible.has(el)).map((el) => el.dataset.handle);
+    const first = inView[0] || accts[0]?.dataset.handle, last = inView.at(-1) || first;
+    $("guide").innerHTML = `<span><b>@${esc(first)}</b>${last !== first ? " to <b>@" + esc(last) + "</b>" : ""}</span><span>${accts.length} accounts</span>`;
+  };
+  guideObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+    update();
+  }, { rootMargin: "-40px 0px 0px 0px" });
+  accts.forEach((el) => guideObserver.observe(el));
+  update();
+}
+</script>
+</body>
+</html>
